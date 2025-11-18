@@ -1,0 +1,121 @@
+v_validationMessage = dict("dict<string>");
+
+endOfLife = "";
+
+/* if(_part_custom_field33 <> "" AND contractEndDate_l <> "" AND csg_overide_validations_t_c == false){
+
+    if(_part_custom_field30 == "H4"){
+
+        //Remove timezone format from string
+
+        removeSpaceDate1 = split(contractEndDate_l, " ");print removeSpaceDate1;
+
+        //Remove / from string
+
+        convertDateStr1 = split(removeSpaceDate1[0], "/");print convertDateStr1;
+
+        //formate string to yyyyMMdd
+
+        finalContractdateStr1 = convertDateStr1[2] + convertDateStr1[0] + convertDateStr1[1];print "finalContractdateStr1";print finalContractdateStr1;
+
+        removeSpaceDate2 = split(_part_custom_field33, " ");print removeSpaceDate2;
+
+        convertDateStr2 = split(removeSpaceDate2[0], "/");print convertDateStr2;
+
+        finalEndofLifedateStr2 = convertDateStr2[2] + convertDateStr2[0] + convertDateStr2[1];print "finalEndofLifedateStr2";print finalEndofLifedateStr2;
+
+        //compare the two string i.e 20250318 < 20250915
+
+        if(atoi(finalContractdateStr1) <> atoi(finalEndofLifedateStr2)){
+
+            print "notequals";
+
+            v_message_json = dict("string");
+
+            put(v_message_json, "message", "Contract End Date should be equals to End of Life Date");
+
+            put(v_message_json, "location", "Top");
+
+            put(v_validationMessage, "contractEndDate_l", v_message_json);
+
+        }
+
+    }
+ 
+} */
+ 
+if(_part_custom_field30 == "H4" OR _part_custom_field30 == "H5"){
+
+    retVal = commerce.compareStringDates_c(contractEndDate_l, _part_custom_field33, "EndofLifeDate"); // Part array
+
+    if(retVal == true){
+
+        partNum = _part_number;
+
+        results = bmql("SELECT custom_field33 FROM _parts where part_number = $partNum ");
+
+        print results;
+
+        for rec in results {
+
+        endOfLife= get(rec, "custom_field33");  
+
+        }
+
+        retVal1 = commerce.compareStringDates_c(contractEndDate_l, endOfLife, "RealtimeEndofLifeDate"); // realtime part database
+
+        if(retVal1 == true){
+
+        v_message_json = dict("string");
+
+        //put(v_message_json, "message", "Contract End Date should be equal to End of Life Date "+ _part_custom_field33);
+
+        put(v_message_json, "message", "Contract End Date should be equal to End of Life Date "+ endOfLife);
+
+        put(v_message_json, "location", "Top");
+
+        put(v_validationMessage, "contractEndDate_l", v_message_json);
+
+        }
+
+    }
+
+}else{
+
+    retVal = commerce.compareStringDates_c(contractEndDate_l, _part_custom_field33, "EndofLifeDateSubscription"); //part array
+
+    if(retVal == true){
+
+        partNum = _part_number;
+
+        results = bmql("SELECT custom_field33 FROM _parts where part_number = $partNum ");
+
+        print results;
+
+        for rec in results {
+
+        endOfLife= get(rec, "custom_field33");
+
+        }
+
+        retVal1 = commerce.compareStringDates_c(contractEndDate_l, endOfLife, "RealtimeEndofLifeDateSubscription"); // realtime part database
+
+        if(retVal1 == true){
+
+        v_message_json = dict("string");
+
+        //put(v_message_json, "message", "Contract End Date should be less than or equal to End of Life Date "+ _part_custom_field33);
+
+        put(v_message_json, "message", "Contract End Date should be less than or equal to End of Life Date "+ endOfLife);
+
+        put(v_message_json, "location", "Top");
+
+        put(v_validationMessage, "contractEndDate_l", v_message_json);
+
+        }
+
+    }
+
+}
+ 
+return v_validationMessage;
