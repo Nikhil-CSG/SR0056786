@@ -1,6 +1,6 @@
 v_validationMessage = dict("dict<string>");
 
-endOfLife = "";
+endOfLife = "nikhil";
 
 /* if(_part_custom_field33 <> "" AND contractEndDate_l <> "" AND csg_overide_validations_t_c == false){
 
